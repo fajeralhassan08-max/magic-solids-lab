@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إنقاذ مدينة المجسمات – النشاط التقويمي</title>
+<meta name="theme-color" content="#EFECFC">
+<link rel="stylesheet" href="../assets/lib/ui.css">
+<style>
+  .crystals{display:flex;gap:6px;align-items:flex-end}
+  .crystals .slot{display:grid;place-items:center;border-radius:14px;padding:2px 4px}
+  .crystals .slot.now{background:#fff;box-shadow:0 0 0 3px var(--lavL) inset}
+  .crystals .slot.answered svg path:first-of-type{fill:#E3DBF8}
+  .taskhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .taskhead h2{font-size:clamp(22px,3vw,30px)}
+  .lvl{background:var(--lavXL);border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px}
+  .split{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:center}
+  @media (max-width:700px){.split{grid-template-columns:1fr}}
+  .idcard{background:#fff;border-radius:22px;padding:14px;box-shadow:0 0 0 3px var(--lavL) inset;text-align:center}
+  .idcard h3{font-size:22px;margin-bottom:6px}
+  .idcard .ln{font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:26px;background:var(--lavXL);border-radius:16px;margin:6px 0;padding:6px}
+  .evi-title{font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,26px);text-align:center;margin:18px 0 10px;color:var(--turD)}
+  .nav{display:flex;justify-content:center;margin-top:18px}
+  .hero{display:grid;place-items:center;text-align:center;gap:14px;padding:18px 10px}
+  .hero h2{font-size:clamp(28px,5vw,44px)}
+  .hero p{font-size:clamp(19px,2.6vw,23px);max-width:640px;line-height:1.8;margin:0}
+  .name{font:inherit;font-size:22px;padding:12px 18px;border-radius:18px;border:0;box-shadow:0 0 0 3px var(--lavL) inset;text-align:center;width:min(340px,90%);color:var(--ink)}
+  .city{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;transition:filter 1.2s}
+  .city.grey{filter:grayscale(1) brightness(1.08) contrast(.8)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .stat{background:#fff;border-radius:20px;padding:10px;text-align:center;box-shadow:0 0 0 2px var(--lavXL) inset}
+  .stat b{display:block;font-family:Baloo,Cairo,sans-serif;font-size:32px}
+  .goal{border-radius:20px;padding:14px;text-align:center;font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:clamp(20px,2.8vw,26px)}
+  .goal.yes{background:#e6f7f3;box-shadow:0 0 0 3px var(--turD) inset}
+  .goal.no{background:#f4effd;box-shadow:0 0 0 3px var(--lavL) inset}
+  .review{display:grid;gap:12px;margin-top:14px}
+  .rv{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 0 0 2px var(--lavXL) inset}
+  @media (max-width:640px){.rv{grid-template-columns:1fr}}
+  .rv h4{margin:0 0 4px;font-family:Baloo,Cairo,sans-serif;font-size:21px}
+  .rv p{margin:2px 0;font-size:17px;line-height:1.7}
+  .rv .ok{color:var(--turD)} .rv .bad{color:#b0558a}
+  .back{background:#f6f2ff;border-radius:14px;padding:6px 10px;margin-top:6px;font-size:16px}
+  .cert{margin:18px auto 0;max-width:620px;background:var(--cream);border-radius:28px;padding:22px;text-align:center;box-shadow:0 0 0 4px var(--gold) inset,0 14px 30px -16px #51416f66}
+  .cert img{width:170px;height:auto}
+  .cert h3{font-size:clamp(26px,4vw,36px)}
+  .cert p{margin:4px 0;font-size:18px}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .6s ease both}
+  @media print{.wrap>header,.noprint{display:none!important}.cert{box-shadow:0 0 0 4px var(--gold) inset}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div><h1>إنقاذ مدينة المجسمات</h1><small>النشاط التقويمي – مختبر المجسمات السحري</small></div></div>
+    <div class="crystals" id="crystals" aria-label="البلورات الخمس"></div>
+  </header>
+  <main id="app"></main>
+</div>
+<script type="module">
+import { Stage, cube, cuboid, pyramid, ar, thumb, tween } from '../assets/lib/solids.js';
+import { h, robotSVG, crystalSVG, lammahSays, fmtTime } from '../assets/lib/ui.js';
+
+const app = document.getElementById('app');
+const crystalsEl = document.getElementById('crystals');
+const ALL_E = () => new Set(['top', 'bottom', 'side']);
+const BOX_V = () => new Set(['top', 'bottom']);
+
+/* ------------------------------------------------------------------ the five tasks (as specified) */
+const TASKS = [
+  { title: 'سرّ المكعبين', level: 'المستوى الأول: الاستنتاج البسيط',
+    stage: () => [{ key: 'a', solid: cube(1), x: 455, y: 195, size: 78, label: '٦ أوجه' },
+      { key: 'b', solid: cube(1), x: 190, y: 175, size: 135, label: '؟' }],
+    q: 'للمكعب الصغير ٦ أوجه. ماذا تستنتج عن المكعب الكبير؟',
+    options: ['له أوجه أكثر', 'له العدد نفسه من الأوجه', 'له أوجه أقل'], ok: 1,
+    evidence: [
+      { t: 'تغيّر الحجم فقط، وبقي الشكل مكعبًا', pic: () => thumb([{ solid: cube(1), x: 190, y: 92, size: 40 }, { solid: cube(1), x: 80, y: 90, size: 66 }]) },
+      { t: 'المجسم الأكبر له أوجه أكثر دائمًا', pic: () => thumb([{ solid: cube(1), x: 130, y: 88, size: 72, label: 'أكبر = أكثر؟', labelSize: 18 }]) },
+      { t: 'عددت الأوجه التي أراها من الأمام فقط', pic: () => thumb([{ solid: cube(1), x: 130, y: 86, size: 66, opts: { mode: 'faces', faceNumbers: true, xray: false, faceOrder: [0, 2, 4] } }]) }],
+    okE: 0, why: 'تغيّر حجم المكعب دون أن يتغيّر شكله؛ لذلك له ٦ أوجه أيضًا.', back: 'كاشف الأوجه',
+    explainPic: () => thumb([{ solid: cube(1), x: 195, y: 88, size: 42, opts: { mode: 'faces' }, label: '٦', labelSize: 20 }, { solid: cube(1), x: 80, y: 82, size: 64, opts: { mode: 'faces' }, label: '٦', labelSize: 20 }]) },
+
+  { title: 'سرّ الهرم', level: 'المستوى الأول: الاستنتاج البسيط',
+    stage: () => [{ key: 'p', solid: pyramid(1, 1), x: 320, y: 185, size: 150, opts: { vertexGroups: new Set(['base', 'apex']) } }],
+    q: 'للهرم ٤ رؤوس في الأسفل ورأس واحد في الأعلى. ماذا تستنتج؟',
+    options: ['للهرم ٤ رؤوس', 'للهرم ٥ رؤوس', 'للهرم ٦ رؤوس'], ok: 1,
+    evidence: [
+      { t: 'عددت رؤوس القاعدة فقط', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { vertexGroups: new Set(['base']) } }]) },
+      { t: 'أربعة في الأسفل + واحد في الأعلى', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { vertexGroups: new Set(['base', 'apex']) } }]) },
+      { t: 'عددت رؤوس الوجه الأمامي فقط', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { dots: [2, 3, 4], faceColorsMap: { 1: '#C5DDF5' } } }]) }],
+    okE: 1, why: '٤ رؤوس في الأسفل + رأس واحد في الأعلى = ٥ رؤوس.', back: 'كاشف الرؤوس',
+    explainPic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { vertexGroups: new Set(['base', 'apex']) }, label: '٤ + ١ = ٥', labelSize: 18 }]) },
+
+  { title: 'سرّ الأحرف', level: 'المستوى الثاني: الاستنتاج من المقارنة', morph: true,
+    stage: () => [{ key: 'm', solid: cuboid(1, 1, 1), x: 320, y: 190, size: 120, opts: { edgeGroups: ALL_E() } }],
+    q: 'للمكعب ١٢ حرفًا. إذا مددناه، فماذا تستنتج عن عدد أحرفه؟',
+    options: ['١٠ أحرف', '١٢ حرفًا', '١٤ حرفًا'], ok: 1,
+    evidence: [
+      { t: 'صار أطول، فزادت أحرفه', pic: () => thumb([{ solid: cuboid(2, 1, 1), x: 130, y: 90, size: 52, label: 'أطول = أكثر؟', labelSize: 18 }]) },
+      { t: 'عددت الأحرف التي أراها فقط', pic: () => thumb([{ solid: cube(1), x: 130, y: 86, size: 70, opts: { edgeGroups: ALL_E(), xray: false } }]) },
+      { t: 'تغيّرت الأبعاد، وبقي عدد الأحرف', pic: () => thumb([{ solid: cube(1), x: 210, y: 92, size: 40, opts: { edgeGroups: ALL_E() } }, { solid: cuboid(2, 1, 1), x: 85, y: 92, size: 44, opts: { edgeGroups: ALL_E() } }]) }],
+    okE: 2, why: 'تمدّد المكعب فتغيّرت أبعاده، لكن بقيت أحرفه ١٢: ٤ علوية و٤ سفلية و٤ واصلة.', back: 'آلة التحول السحري وكاشف الأحرف',
+    explainPic: () => thumb([{ solid: cube(1), x: 210, y: 90, size: 40, opts: { edgeGroups: ALL_E() }, label: '١٢', labelSize: 20 }, { solid: cuboid(2, 1, 1), x: 85, y: 90, size: 44, opts: { edgeGroups: ALL_E() }, label: '١٢', labelSize: 20 }]) },
+
+  { title: 'البطاقة الخاطئة', level: 'المستوى الثاني: الاستنتاج من المقارنة',
+    card: { title: 'بطاقة الهرم', lines: ['٦ أوجه', '٥ رؤوس', '٨ أحرف'] },
+    stage: () => [{ key: 'p', solid: pyramid(1, 1), x: 320, y: 175, size: 200 }],
+    q: 'لاحظ الهرم وبطاقته. أي معلومة خاطئة؟',
+    options: ['عدد الأوجه', 'عدد الرؤوس', 'عدد الأحرف'], ok: 0,
+    evidence: [
+      { t: '٤ أوجه مثلثة + وجه مربع = ٥ أوجه', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 82, size: 80, opts: { mode: 'faces', explode: 0.45 } }]) },
+      { t: 'رأس القمة لا يُحسب', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { vertexGroups: new Set(['base']) } }]) },
+      { t: 'أحرف القاعدة ٤ فقط', pic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 88, size: 82, opts: { edgeGroups: new Set(['base']) } }]) }],
+    okE: 0, why: 'للهرم ٤ أوجه مثلثة ووجه مربع، أي ٥ أوجه وليس ٦.', back: 'كاشف الأوجه',
+    explainPic: () => thumb([{ solid: pyramid(1, 1), x: 130, y: 78, size: 74, opts: { mode: 'faces', explode: 0.4 }, label: '٤ + ١ = ٥', labelSize: 18, labelGap: 26 }]) },
+
+  { title: 'لغز المجسمات', level: 'المستوى الثالث: الاستنتاج من عدة أدلة',
+    card: { title: 'بطاقة الأدلة', lines: ['٦ أوجه', '٨ رؤوس', '١٢ حرفًا'] },
+    stage: () => [{ key: 'c', solid: cube(1), x: 530, y: 180, size: 100, label: 'مكعب', labelSize: 24 },
+      { key: 'r', solid: cuboid(1.8, 0.85, 1), x: 325, y: 185, size: 92, label: 'متوازي مستطيلات', labelSize: 24 },
+      { key: 'p', solid: pyramid(1, 1), x: 112, y: 175, size: 115, label: 'هرم', labelSize: 24 }],
+    q: 'أي مجسمين لهما هذه الخصائص؟',
+    options: ['المكعب والهرم', 'الهرم ومتوازي المستطيلات', 'المكعب ومتوازي المستطيلات'], ok: 2,
+    evidence: [
+      { t: 'للمكعب وللهرم قاعدة مربعة', pic: () => thumb([{ solid: cube(1), x: 190, y: 88, size: 58, opts: { faceColorsMap: { 1: '#A8DDD5' }, xray: true } }, { solid: pyramid(1, 1), x: 70, y: 88, size: 64, opts: { faceColorsMap: { 0: '#A8DDD5' }, xray: true } }]) },
+      { t: 'يشترك المجسمان في عدد الأوجه والرؤوس والأحرف', pic: () => thumb([{ solid: cube(1), x: 200, y: 88, size: 50, opts: { edgeGroups: ALL_E(), vertexGroups: BOX_V() } }, { solid: cuboid(1.8, 0.85, 1), x: 82, y: 92, size: 48, opts: { edgeGroups: ALL_E(), vertexGroups: BOX_V() } }]) },
+      { t: 'الهرم ومتوازي المستطيلات أطول من المكعب', pic: () => thumb([{ solid: cuboid(1.8, 0.85, 1), x: 185, y: 92, size: 48 }, { solid: pyramid(1, 1.3), x: 70, y: 86, size: 64 }]) }],
+    okE: 1, why: 'للمكعب ولمتوازي المستطيلات ٦ أوجه و٨ رؤوس و١٢ حرفًا، أما الهرم فله ٥ أوجه و٥ رؤوس و٨ أحرف.', back: 'آلة التحول السحري',
+    explainPic: () => thumb([{ solid: cube(1), x: 200, y: 86, size: 50, opts: { edgeGroups: ALL_E(), vertexGroups: BOX_V() }, label: '٦ • ٨ • ١٢', labelSize: 16 }, { solid: cuboid(1.8, 0.85, 1), x: 82, y: 90, size: 48, opts: { edgeGroups: ALL_E(), vertexGroups: BOX_V() }, label: '٦ • ٨ • ١٢', labelSize: 16 }]) },
+];
+
+/* ------------------------------------------------------------------ state */
+const S = { name: '', start: 0, end: 0, ans: TASKS.map(() => ({ a: null, e: null })), cur: 0 };
+const store = { get() { try { return JSON.parse(localStorage.getItem('msl-assessment') || 'null'); } catch { return null; } },
+  set(v) { try { localStorage.setItem('msl-assessment', JSON.stringify(v)); } catch {} } };
+
+function drawCrystals(mode = 'progress', score = 0) {
+  crystalsEl.replaceChildren();
+  TASKS.forEach((_, i) => {
+    const lit = mode === 'result' && i < score;
+    const slot = h('span', { class: 'slot' + (mode === 'progress' && i === S.cur ? ' now' : '') + (mode === 'progress' && S.ans[i].e !== null ? ' answered' : '') }, crystalSVG(lit, 26));
+    crystalsEl.append(slot);
+  });
+}
+
+/* city illustration */
+function citySVG(restored, score) {
+  const col = restored;
+  const b = (x, w, hgt, fill, roof) => {
+    let s = `<rect x="${x}" y="${300 - hgt}" width="${w}" height="${hgt}" rx="6" fill="${fill}"/>`;
+    for (let yy = 300 - hgt + 18; yy < 285; yy += 26) for (let xx = x + 10; xx < x + w - 14; xx += 22)
+      s += `<rect x="${xx}" y="${yy}" width="10" height="12" rx="2" fill="${col ? '#FAF8F3' : '#f0eef4'}" opacity=".9"/>`;
+    if (roof === 'pyr') s += `<path d="M${x - 4} ${300 - hgt} L${x + w / 2} ${300 - hgt - w * 0.7} L${x + w + 4} ${300 - hgt} Z" fill="#9875DC"/>`;
+    if (roof === 'cube') s += `<rect x="${x + w / 2 - 14}" y="${300 - hgt - 28}" width="28" height="28" rx="4" fill="#A8DDD5"/>`;
+    return s;
+  };
+  const crystals = [0, 1, 2, 3, 4].map((i) => {
+    const x = 130 + i * 115, lit = i < score;
+    return `<g transform="translate(${x},40)">${lit ? '<ellipse cx="0" cy="18" rx="22" ry="28" fill="#EBC66B" opacity=".3"/>' : ''}
+      <path d="M0 -6 L16 14 L0 46 L-16 14 Z" fill="${lit ? '#EBC66B' : '#d9d3e8'}" stroke="${lit ? '#C9A243' : '#b8aecd'}" stroke-width="2"/></g>`;
+  }).join('');
+  const span = document.createElement('span');
+  span.innerHTML = `<svg class="city ${restored ? '' : 'grey'}" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+    <rect width="720" height="330" rx="28" fill="${restored ? '#E8F2FB' : '#eceaf1'}"/>
+    ${restored ? '<circle cx="610" cy="110" r="34" fill="#EBC66B" opacity=".55"/>' : ''}
+    ${crystals}
+    ${b(40, 80, 150, '#C5DDF5', 'pyr')}${b(135, 70, 200, '#C9B8F0', 'cube')}${b(220, 110, 120, '#A8DDD5', null)}
+    ${b(345, 76, 175, '#9875DC', 'pyr')}${b(436, 96, 135, '#C5DDF5', 'cube')}${b(548, 70, 190, '#A8DDD5', null)}${b(632, 56, 110, '#C9B8F0', 'pyr')}
+    <rect x="0" y="296" width="720" height="34" rx="0" fill="${restored ? '#9875DC' : '#cfcadb'}" opacity=".35"/>
+  </svg>`;
+  return span.firstElementChild;
+}
+
+/* ------------------------------------------------------------------ screens */
+function intro() {
+  drawCrystals('none');
+  const nameIn = h('input', { class: 'name', placeholder: 'اكتب اسمك (اختياري)', maxlength: '40' });
+  app.replaceChildren(h('section', { class: 'card hero fade-in' },
+    citySVG(false, 0),
+    h('h2', {}, 'مدينة المجسمات تحتاج إليك!'),
+    h('p', {}, 'فقدت المدينة ألوانها. حُلّ خمس مهمات لتستعيد البلورات السحرية الخمس.'),
+    h('p', { style: 'font-size:18px;color:#7a6c98' }, 'في كل مهمة: اختر استنتاجك، ثم اختر الدليل الذي يؤيده. لا توجد تلميحات، فكّر جيدًا.'),
+    nameIn,
+    h('button', { class: 'btn', onclick: () => { S.name = nameIn.value.trim(); S.start = Date.now(); S.ans = TASKS.map(() => ({ a: null, e: null })); show(0); } }, 'ابدأ المهمة')));
+}
+
+let morphStop = null;
+function show(i) {
+  S.cur = i; drawCrystals();
+  morphStop?.(); morphStop = null;
+  const T = TASKS[i], A = S.ans[i];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const stage = new Stage(svg, { width: 640, height: 350 });
+  const items = T.stage().map((x) => stage.add(x));
+  stage.draw();
+  const stageBox = h('div', { class: 'stage' }, svg, h('span', { class: 'hint-rotate' }, 'اسحب لتدوير المجسمات'));
+  let replay = null;
+  if (T.morph) {
+    const m = items[0];
+    const run = () => {
+      let alive = true; morphStop = () => { alive = false; };
+      const setT = (t) => { m.solid = cuboid(1 + t, 1, 1, t / 2 - 0.0); m.x = 320 - 60 * t; m.opts.edgeGroups = ALL_E(); stage.draw(); };
+      setT(0);
+      setTimeout(() => alive && tween(2200, (u) => alive && setT(u)), 500);
+    };
+    run();
+    replay = h('button', { class: 'tool', onclick: run }, h('span', { class: 'dot', style: 'background:var(--lav)' }), 'شاهد التمدّد مرة أخرى');
+  }
+  const main = T.card ? h('div', { class: 'split' }, stageBox,
+    h('div', { class: 'idcard' }, h('h3', {}, T.card.title), ...T.card.lines.map((l) => h('div', { class: 'ln' }, l)))) : stageBox;
+
+  const optBtns = T.options.map((o, k) => h('button', { class: 'opt' + (A.a === k ? ' sel' : '') }, o));
+  const eviWrap = h('div', { class: A.a === null ? 'hidden' : '' });
+  const eviBtns = T.evidence.map((e, k) => h('button', { class: 'opt evi' + (A.e === k ? ' sel' : '') }, e.pic(), h('span', {}, e.t)));
+  eviWrap.append(h('div', { class: 'evi-title' }, 'اختر الدليل الذي يؤيد استنتاجك'), h('div', { class: 'opts' }, eviBtns));
+  const last = i === TASKS.length - 1;
+  const next = h('button', { class: 'btn' + (last ? ' tur' : ''), ...(A.e === null ? { disabled: '' } : {}), onclick: () => (last ? submit() : show(i + 1)) },
+    last ? 'سلّم وأنقذ المدينة' : 'المهمة التالية');
+  optBtns.forEach((b, k) => { b.onclick = () => { A.a = k; optBtns.forEach((x) => x.classList.toggle('sel', x === b)); eviWrap.classList.remove('hidden'); eviWrap.classList.add('fade-in'); }; });
+  eviBtns.forEach((b, k) => { b.onclick = () => { A.e = k; eviBtns.forEach((x) => x.classList.toggle('sel', x === b)); next.removeAttribute('disabled'); drawCrystals(); }; });
+
+  app.replaceChildren(h('section', { class: 'card fade-in' },
+    h('div', { class: 'taskhead' }, h('h2', {}, 'المهمة ' + ar(i + 1) + ': ' + T.title), h('span', { class: 'lvl' }, T.level)),
+    h('div', { style: 'height:10px' }), main,
+    replay ? h('div', { class: 'row center', style: 'margin-top:10px' }, replay) : '',
+    h('div', { class: 'q' }, T.q), h('div', { class: 'opts' }, optBtns), eviWrap,
+    h('div', { class: 'nav row center' }, i > 0 ? h('button', { class: 'btn ghost', onclick: () => show(i - 1) }, 'السابقة') : '', next)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function grade() {
+  return TASKS.map((T, i) => ({ concl: S.ans[i].a === T.ok, evid: S.ans[i].e === T.okE, point: S.ans[i].a === T.ok && S.ans[i].e === T.okE ? 1 : 0 }));
+}
+
+function submit() {
+  morphStop?.();
+  S.end = Date.now();
+  const g = grade(), score = g.reduce((m, x) => m + x.point, 0), secs = (S.end - S.start) / 1000, achieved = score >= 4;
+  store.set({ name: S.name, score, secs: Math.round(secs), answers: S.ans, at: new Date().toISOString() });
+  drawCrystals('result', score);
+  const city = citySVG(achieved, score);
+  city.classList.add('grey');
+  const stats = h('div', { class: 'stats' },
+    h('div', { class: 'stat' }, 'الدرجة النهائية', h('b', {}, ar(score) + ' من ' + ar(5))),
+    h('div', { class: 'stat' }, 'المهمات الصحيحة', h('b', {}, ar(score))),
+    h('div', { class: 'stat' }, 'البلورات المستعادة', h('b', {}, ar(score))),
+    h('div', { class: 'stat' }, 'زمن الأداء', h('b', {}, fmtTime(secs)), h('small', {}, 'المستهدف: ١٥ دقيقة')));
+  const goal = h('div', { class: 'goal ' + (achieved ? 'yes' : 'no') },
+    achieved ? `تحقّق الهدف التعليمي: استنتجت خصائص المجسمات في ${ar(score)} مهمات من ${ar(5)} (${ar(score * 20)}٪)`
+      : `لم يتحقّق الهدف بعد: تحتاج إلى ٤ مهمات صحيحة من ٥ (٨٠٪). نتيجتك ${ar(score)} من ${ar(5)}.`);
+  const review = h('div', { class: 'review' }, ...TASKS.map((T, i) => {
+    const a = S.ans[i], r = g[i];
+    return h('div', { class: 'rv' }, T.explainPic(),
+      h('div', {},
+        h('h4', {}, (r.point ? '✓ ' : '✗ ') + 'المهمة ' + ar(i + 1) + ': ' + T.title),
+        h('p', {}, 'استنتاجك: ', h('span', { class: r.concl ? 'ok' : 'bad' }, T.options[a.a] ?? '—'), r.concl ? '' : '  •  الصحيح: ' + T.options[T.ok]),
+        h('p', {}, 'دليلك: ', h('span', { class: r.evid ? 'ok' : 'bad' }, T.evidence[a.e]?.t ?? '—'), r.evid ? '' : '  •  الدليل الصحيح: ' + T.evidence[T.okE].t),
+        h('p', {}, h('b', {}, 'التفسير: '), T.why),
+        r.point ? '' : h('div', { class: 'back' }, 'عد إلى «' + T.back + '» في المختبر، وجرّب من جديد.')));
+  }));
+  const actions = h('div', { class: 'row center noprint', style: 'margin-top:16px' },
+    h('button', { class: 'btn ghost', onclick: () => { window.close(); history.back(); } }, 'العودة إلى المختبر'),
+    h('a', { class: 'btn ghost', href: '../training/index.html', style: 'text-decoration:none' }, 'التدريب مرة أخرى'),
+    h('button', { class: 'btn', onclick: intro }, 'أعد التقويم'));
+  const sec = h('section', { class: 'card fade-in' }, city, stats, goal);
+  if (achieved) {
+    const cert = h('div', { class: 'cert pop', id: 'cert' },
+      h('img', { src: '../assets/img/badge_city_saver.png', alt: 'وسام منقذ مدينة المجسمات' }),
+      h('h3', {}, 'بطاقة إنجاز: منقذ مدينة المجسمات'),
+      S.name ? h('p', { style: 'font-size:24px;font-weight:800' }, S.name) : '',
+      h('p', {}, 'استعاد البلورات السحرية وأعاد الحياة إلى مدينة المجسمات'),
+      h('p', {}, 'الدرجة ' + ar(score) + ' من ' + ar(5) + ' • الزمن ' + fmtTime(secs) + ' • ' + new Date().toLocaleDateString('ar-EG')),
+      h('button', { class: 'btn tur noprint', style: 'margin-top:10px', onclick: () => print() }, 'اطبع بطاقة الإنجاز'));
+    sec.append(cert);
+  }
+  sec.append(lammahSays(achieved ? 'رائع! عادت الألوان إلى المدينة بفضل استنتاجاتك.' : 'اقتربت! راجع التفسير، ثم عد إلى أدوات المختبر وجرّب مرة أخرى.', achieved ? 'good' : 'warn', achieved ? 'happy' : 'think'),
+    h('h3', { style: 'margin-top:18px;text-align:center' }, 'تفسير الإجابات'), review, actions);
+  app.replaceChildren(sec);
+  if (achieved) setTimeout(() => city.classList.remove('grey'), 700);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+intro();
+window.__test = { TASKS, S, show, submit, grade };
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجارب المستكشف الذكي – النشاط التدريبي</title>
+<meta name="theme-color" content="#EFECFC">
+<link rel="stylesheet" href="../assets/lib/ui.css">
+<style>
+  .taskhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .taskhead h2{font-size:clamp(22px,3vw,30px)}
+  .tag{background:var(--lavXL);border-radius:999px;padding:4px 14px;font-weight:800;font-size:16px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0 4px}
+  .board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;min-height:10px}
+  .board .chip{background:#fff;box-shadow:0 0 0 2px var(--lavXL) inset}
+  .board .chip b{font-size:22px}
+  .split{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:center}
+  @media (max-width:700px){.split{grid-template-columns:1fr}}
+  .idcard{background:#fff;border-radius:22px;padding:14px;box-shadow:0 0 0 3px var(--lavL) inset}
+  .idcard h3{text-align:center;font-size:22px;margin-bottom:6px}
+  .strike{text-decoration:line-through;text-decoration-thickness:3px;color:#a093bf}
+  .hero{display:grid;place-items:center;text-align:center;gap:14px;padding:24px 10px}
+  .hero svg.robot{width:150px}
+  .hero h2{font-size:clamp(28px,5vw,44px)}
+  .hero p{font-size:clamp(19px,2.6vw,24px);max-width:620px;line-height:1.8;margin:0}
+  table.clues{border-collapse:separate;border-spacing:6px;margin:8px auto 0;font-family:Baloo,Cairo,sans-serif;font-size:20px}
+  table.clues td,table.clues th{background:#fff;border-radius:14px;padding:4px 14px;text-align:center;box-shadow:0 0 0 2px var(--lavXL) inset}
+  table.clues th{background:var(--lavXL)}
+  table.clues td.q{color:#c3b9dc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div><h1>تجارب المستكشف الذكي</h1><small>النشاط التدريبي – مختبر المجسمات السحري</small></div></div>
+    <div class="orbs" id="orbs" aria-label="التقدّم"></div>
+  </header>
+  <main id="app"></main>
+</div>
+<script type="module">
+import { Stage, cube, cuboid, pyramid, ar, tween } from '../assets/lib/solids.js';
+import { h, robotSVG, lammahSays } from '../assets/lib/ui.js';
+
+const app = document.getElementById('app');
+const orbsEl = document.getElementById('orbs');
+const STEP_NAMES = ['لاحظ', 'استكشف', 'قارن', 'استنتج', 'تحقّق'];
+
+/* ------------------------------------------------------------------ tasks */
+const TASKS = [
+  { // 1 — constancy of faces when size changes (pyramids, unlike the assessment's cubes)
+    title: 'سرّ الهرمين', goal: 'عدد الأوجه عند تغيّر الحجم',
+    intro: 'لاحظ الهرمين. اضغط الكاشف لتعدّ أوجه الهرم الصغير.',
+    items: () => [
+      { key: 'small', solid: pyramid(1, 0.95), x: 460, y: 205, size: 84, label: 'الهرم الصغير' },
+      { key: 'big', solid: pyramid(1, 0.95), x: 195, y: 200, size: 132, label: 'الهرم الكبير' }],
+    tools: [{ id: 'small', label: 'كاشف الأوجه: الهرم الصغير', color: 'var(--turD)',
+      apply: (c) => { c.it.small.opts = { mode: 'faces', faceNumbers: true }; c.explode('small', 0.6); c.it.small.label = 'الهرم الصغير: ' + ar(5) + ' أوجه'; } },
+      { id: 'big', label: 'كاشف الأوجه: الهرم الكبير', color: 'var(--lav)', locked: true,
+        apply: (c) => { c.it.big.opts = { mode: 'faces', faceNumbers: true }; c.explode('big', 0.6); c.it.big.label = 'الهرم الكبير: ' + ar(5) + ' أوجه'; } }],
+    need: 1,
+    steps: [{ q: 'للهرم الصغير ٥ أوجه. ماذا تستنتج عن الهرم الكبير؟',
+      options: ['له أوجه أكثر', 'له العدد نفسه من الأوجه', 'له أوجه أقل'], ok: 1,
+      hint: 'هل تغيّر شكل الهرم، أم حجمه فقط؟ جرّب الكاشف على الهرم الكبير.', unlock: 'big' }],
+    explain: (c) => { for (const k of ['small', 'big']) { c.it[k].opts = { mode: 'faces', faceNumbers: true, explode: 0.55 }; c.it[k].label = ar(5) + ' أوجه'; } },
+    because: 'تغيّر الحجم، وبقي الشكل هرمًا؛ لذلك بقي عدد الأوجه ٥.' },
+
+  { // 2 — total vertices from parts (cuboid top + bottom)
+    title: 'رؤوس الصندوق', goal: 'العدد الكلي للرؤوس من أجزائه',
+    intro: 'لاحظ متوازي المستطيلات. اكشف رؤوس الأعلى، ثم رؤوس الأسفل.',
+    items: () => [{ key: 'box', solid: cuboid(1.8, 1, 1.05), x: 320, y: 195, size: 118 }],
+    tools: [{ id: 'top', label: 'رؤوس الأعلى', color: 'var(--lav)', apply: (c) => { c.addSet('box', 'vertexGroups', 'top'); c.reveal('top'); } },
+      { id: 'bottom', label: 'رؤوس الأسفل', color: 'var(--turD)', apply: (c) => { c.addSet('box', 'vertexGroups', 'bottom'); c.reveal('bottom'); } }],
+    board: [{ key: 'top', text: 'في الأعلى', val: 4, color: 'var(--lav)' }, { key: 'bottom', text: 'في الأسفل', val: 4, color: 'var(--turD)' }],
+    need: 2,
+    steps: [{ q: 'كم رأسًا لمتوازي المستطيلات كله؟', options: ['٤ رؤوس', '٦ رؤوس', '٨ رؤوس'], ok: 2,
+      hint: 'اجمع رؤوس الأعلى ورؤوس الأسفل معًا.' }],
+    explain: (c) => { c.it.box.opts = { vertexGroups: new Set(['top', 'bottom']) }; },
+    because: '٤ رؤوس في الأعلى + ٤ رؤوس في الأسفل = ٨ رؤوس.' },
+
+  { // 3 — edges of cube vs cuboid
+    title: 'أحرف المكعب والصندوق', goal: 'العلاقة بين أحرف المكعب ومتوازي المستطيلات',
+    intro: 'اضغط الكواشف الثلاثة، وقارن الألوان في المجسمين.',
+    items: () => [
+      { key: 'cube', solid: cube(1), x: 470, y: 200, size: 100, label: 'مكعب' },
+      { key: 'cub', solid: cuboid(1.9, 0.8, 1), x: 190, y: 205, size: 92, label: 'متوازي مستطيلات' }],
+    tools: [['top', 'الأحرف العلوية', 'var(--lav)'], ['bottom', 'الأحرف السفلية', 'var(--skyD)'], ['side', 'الأحرف الواصلة', 'var(--turD)']]
+      .map(([g, l, col]) => ({ id: g, label: l, color: col, apply: (c) => { c.addSet('cube', 'edgeGroups', g); c.addSet('cub', 'edgeGroups', g); c.reveal(g); } })),
+    board: [{ key: 'top', text: 'علوية', val: '٤ | ٤', color: 'var(--lav)' }, { key: 'bottom', text: 'سفلية', val: '٤ | ٤', color: 'var(--skyD)' },
+      { key: 'side', text: 'واصلة', val: '٤ | ٤', color: 'var(--turD)' }],
+    need: 3,
+    steps: [{ q: 'ماذا تستنتج عن عدد أحرف المجسمين؟', options: ['للمكعب أحرف أكثر', 'لهما العدد نفسه من الأحرف', 'لمتوازي المستطيلات أحرف أكثر'], ok: 1,
+      hint: 'قارن كل لون في المجسمين: كم حرفًا في كل لون؟' }],
+    explain: (c) => { const all = new Set(['top', 'bottom', 'side']); c.it.cube.opts = { edgeGroups: all }; c.it.cub.opts = { edgeGroups: new Set(all) };
+      c.it.cube.label = 'مكعب: ' + ar(12); c.it.cub.label = 'متوازي مستطيلات: ' + ar(12); },
+    because: '٤ + ٤ + ٤ = ١٢ حرفًا لكل منهما. اختلفت الأبعاد، وبقي عدد الأحرف.' },
+
+  { // 4 — find the wrong fact on a card and correct it (cube; the assessment uses a pyramid)
+    title: 'بطاقة المكعب', goal: 'اكتشاف المعلومة الخاطئة وتصحيحها',
+    intro: 'هذه بطاقة خصائص المكعب. استخدم الكواشف لتتأكد من كل معلومة.',
+    card: { title: 'بطاقة المكعب', lines: ['٦ أوجه', '٨ رؤوس', '١٠ أحرف'] },
+    items: () => [{ key: 'c', solid: cube(1), x: 320, y: 190, size: 150 }],
+    tools: [{ id: 'f', label: 'كاشف الأوجه', color: 'var(--turD)', apply: (c) => { c.it.c.opts = { mode: 'faces', faceNumbers: true }; c.explode('c', 0.7); } },
+      { id: 'v', label: 'كاشف الرؤوس', color: 'var(--lav)', apply: (c) => { c.it.c.opts = { vertexGroups: new Set(['top', 'bottom']) }; } },
+      { id: 'e', label: 'كاشف الأحرف', color: 'var(--skyD)', apply: (c) => { c.it.c.opts = { edgeGroups: new Set(['top', 'bottom', 'side']) }; } }],
+    need: 1,
+    steps: [
+      { q: 'لاحظ المكعب وبطاقته. أي معلومة خاطئة؟', cardOptions: true, ok: 2, hint: 'استخدم كاشف الأحرف، وعُدّ الألوان الثلاثة.' },
+      { q: 'صحّح البطاقة: كم حرفًا للمكعب؟', options: ['٨ أحرف', '١٢ حرفًا', '١٤ حرفًا'], ok: 1, hint: '٤ في الأعلى، و٤ في الأسفل، و٤ واصلة بينهما.' }],
+    explain: (c) => { c.it.c.opts = { edgeGroups: new Set(['top', 'bottom', 'side']) }; c.fixCard(2, '١٢ حرفًا'); },
+    because: 'البطاقة الصحيحة: ٦ أوجه، ٨ رؤوس، ١٢ حرفًا.' },
+
+  { // 5 — shared properties from several clues
+    title: 'الصندوقان المختلفان', goal: 'الخصائص المشتركة من عدة أدلة',
+    intro: 'صندوق طويل وصندوق مسطّح. اجمع الأدلة الثلاثة بالكواشف.',
+    items: () => [
+      { key: 'tall', solid: cuboid(0.8, 1.75, 0.8), x: 470, y: 200, size: 88, label: 'صندوق طويل' },
+      { key: 'flat', solid: cuboid(2.1, 0.5, 1.2), x: 195, y: 215, size: 82, label: 'صندوق مسطّح' }],
+    tools: [
+      { id: 'faces', label: 'كاشف الأوجه', color: 'var(--turD)', apply: (c) => { for (const k of ['tall', 'flat']) { c.it[k].opts = { mode: 'faces', faceNumbers: true }; c.explode(k, 0.6); } c.reveal('faces'); } },
+      { id: 'vertices', label: 'كاشف الرؤوس', color: 'var(--lav)', apply: (c) => { for (const k of ['tall', 'flat']) c.it[k].opts = { vertexGroups: new Set(['top', 'bottom']) }; c.reveal('vertices'); } },
+      { id: 'edges', label: 'كاشف الأحرف', color: 'var(--skyD)', apply: (c) => { for (const k of ['tall', 'flat']) c.it[k].opts = { edgeGroups: new Set(['top', 'bottom', 'side']) }; c.reveal('edges'); } }],
+    table: { cols: ['صندوق طويل', 'صندوق مسطّح'], rows: [['faces', 'الأوجه', '٦', '٦'], ['vertices', 'الرؤوس', '٨', '٨'], ['edges', 'الأحرف', '١٢', '١٢']] },
+    need: 3,
+    steps: [{ q: 'ماذا يشترك فيه الصندوقان؟', options: ['عدد الأوجه فقط', 'عدد الأوجه والرؤوس والأحرف', 'لا يشتركان في شيء'], ok: 1,
+      hint: 'انظر إلى الأدلة الثلاثة في الجدول: هل الأعداد متساوية؟' }],
+    explain: (c) => { for (const k of ['tall', 'flat']) c.it[k].opts = { edgeGroups: new Set(['top', 'bottom', 'side']), vertexGroups: new Set(['top', 'bottom']) }; },
+    because: 'كلاهما متوازي مستطيلات: ٦ أوجه، ٨ رؤوس، ١٢ حرفًا. اختلف الشكل الخارجي، وبقيت الخصائص.' },
+];
+
+/* ------------------------------------------------------------------ engine */
+let cur = -1;
+function renderOrbs() {
+  orbsEl.innerHTML = '';
+  TASKS.forEach((_, i) => orbsEl.append(h('i', { class: i < cur ? 'done' : i === cur ? 'now' : '' })));
+}
+
+function intro() {
+  cur = -1; renderOrbs();
+  const r = robotSVG(); r.classList.add('robot');
+  app.replaceChildren(h('section', { class: 'card hero fade-in' }, r,
+    h('h2', {}, 'تجارب المستكشف الذكي'),
+    h('p', {}, 'خمس تجارب قصيرة مع لمّاح. في كل تجربة: لاحظ، واستكشف بالكواشف، وقارن، ثم استنتج بنفسك.'),
+    h('p', { style: 'font-size:18px;color:#7a6c98' }, 'لا توجد درجات هنا. يمكنك المحاولة أكثر من مرة.'),
+    h('button', { class: 'btn', onclick: () => task(0) }, 'ابدأ التجارب')));
+}
+
+function task(i) {
+  cur = i; renderOrbs();
+  const T = TASKS[i];
+  let stepIdx = 0, used = new Set(), solved = false;
+  const stepsEl = h('div', { class: 'steps' }, STEP_NAMES.map((n) => h('span', {}, n)));
+  const setPhase = (p) => [...stepsEl.children].forEach((s, k) => { s.className = k < p ? 'done' : k === p ? 'on' : ''; });
+  setPhase(0);
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const stage = new Stage(svg, { width: 640, height: 370 });
+  const it = {};
+  T.items().forEach((x) => { it[x.key] = stage.add(x); });
+  stage.draw();
+  const stageBox = h('div', { class: 'stage' }, svg, h('span', { class: 'hint-rotate' }, 'اسحب لتدوير المجسمات'));
+
+  // board / table / card
+  const board = h('div', { class: 'board' });
+  const shown = new Set();
+  const drawBoard = () => {
+    board.replaceChildren();
+    (T.board || []).forEach((b) => board.append(h('span', { class: 'chip', style: shown.has(b.key) ? `box-shadow:0 0 0 3px ${b.color} inset` : 'opacity:.45' },
+      b.text + ': ', h('b', {}, shown.has(b.key) ? (typeof b.val === 'number' ? ar(b.val) : b.val) : '؟'))));
+    if (T.table) {
+      const tb = h('table', { class: 'clues' }, h('tr', {}, h('th', {}, 'الدليل'), ...T.table.cols.map((c) => h('th', {}, c))));
+      T.table.rows.forEach(([k, lab, a, b]) => tb.append(h('tr', {}, h('th', {}, lab), h('td', { class: shown.has(k) ? '' : 'q' }, shown.has(k) ? a : '؟'), h('td', { class: shown.has(k) ? '' : 'q' }, shown.has(k) ? b : '؟'))));
+      board.append(tb);
+    }
+  };
+  drawBoard();
+  let cardEl = null;
+  if (T.card) cardEl = h('div', { class: 'idcard' }, h('h3', {}, T.card.title), ...T.card.lines.map((l, k) => h('button', { class: 'opt line', 'data-k': k }, l)));
+
+  const ctx = {
+    it, stage,
+    draw: () => stage.draw(),
+    explode: (k, to) => tween(650, (u) => { it[k].opts.explode = u * to; stage.draw(); }),
+    addSet: (k, prop, v) => { const s = it[k].opts[prop] instanceof Set ? it[k].opts[prop] : new Set(); s.add(v); it[k].opts = { ...it[k].opts, [prop]: s, mode: undefined, faceNumbers: false, explode: 0 }; },
+    reveal: (k) => { shown.add(k); drawBoard(); },
+    fixCard: (k, txt) => { const b = cardEl.children[k + 1]; b.replaceChildren(h('span', { class: 'strike' }, T.card.lines[k]), ' ', txt); b.classList.add('ok'); },
+  };
+
+  const tools = h('div', { class: 'tools' });
+  const toolBtns = {};
+  T.tools.forEach((tl) => {
+    const b = h('button', { class: 'tool' + (tl.locked ? ' hidden' : ''), onclick: () => {
+      tl.apply(ctx); stage.draw(); used.add(tl.id); b.classList.add('used');
+      Object.values(toolBtns).forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      if (!solved) afterTool();
+    } }, h('span', { class: 'dot', style: `background:${tl.color}` }), tl.label);
+    toolBtns[tl.id] = b; tools.append(b);
+  });
+
+  const qArea = h('div', { class: 'qarea' });
+  const talk = h('div', {}, lammahSays(T.intro));
+  const say = (txt, kind = '', mood = 'happy') => talk.replaceChildren(lammahSays(txt, kind, mood));
+
+  function afterTool() {
+    const needDone = used.size >= T.need;
+    setPhase(needDone ? 2 : 1);
+    if (needDone && !qArea.childElementCount) {
+      say('قارن ما اكتشفته، ثم أجب: ماذا تستنتج؟');
+      setTimeout(() => { setPhase(3); showStep(); }, 350);
+    } else if (!needDone) say('أحسنت! أكمل الاستكشاف بالكواشف الأخرى.');
+  }
+
+  function showStep() {
+    const S = T.steps[stepIdx];
+    qArea.replaceChildren(h('div', { class: 'q fade-in' }, S.q));
+    let btns;
+    if (S.cardOptions) {
+      btns = [...cardEl.querySelectorAll('.line')];
+      btns.forEach((b) => b.classList.add('pick'));
+      qArea.append(h('p', { class: 'center', style: 'margin:0;color:#7a6c98' }, 'اضغط المعلومة الخاطئة في البطاقة.'));
+    } else {
+      const opts = h('div', { class: 'opts fade-in' });
+      btns = S.options.map((o) => h('button', { class: 'opt' }, o));
+      opts.append(...btns); qArea.append(opts);
+    }
+    btns.forEach((b, k) => { b.onclick = () => choose(k, b, btns); });
+  }
+
+  function choose(k, b, btns) {
+    const S = T.steps[stepIdx];
+    if (solved) return;
+    if (k !== S.ok) {
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+      say(S.hint, 'warn', 'think');
+      if (S.unlock) toolBtns[S.unlock].classList.remove('hidden');
+      return;
+    }
+    btns.forEach((x) => { x.onclick = null; }); b.classList.add('ok');
+    if (stepIdx < T.steps.length - 1) { stepIdx++; say('صحيح! والآن الخطوة التالية.', 'good'); setTimeout(showStep, 500); return; }
+    solved = true; setPhase(4);
+    T.explain(ctx); stage.draw();
+    say(T.because, 'good');
+    qArea.append(h('div', { class: 'row center fade-in', style: 'margin-top:14px' },
+      h('button', { class: 'btn tur', onclick: () => (i < TASKS.length - 1 ? task(i + 1) : done()) }, i < TASKS.length - 1 ? 'التجربة التالية' : 'إنهاء التدريب')));
+  }
+
+  const main = cardEl ? h('div', { class: 'split' }, stageBox, cardEl) : stageBox;
+  app.replaceChildren(h('section', { class: 'card fade-in' },
+    h('div', { class: 'taskhead' }, h('h2', {}, T.title), h('span', { class: 'tag' }, 'التجربة ' + ar(i + 1) + ' من ' + ar(TASKS.length))),
+    stepsEl, main, board, tools, talk, qArea));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function done() {
+  cur = TASKS.length; renderOrbs();
+  const r = robotSVG(); r.classList.add('robot');
+  app.replaceChildren(h('section', { class: 'card hero fade-in' }, r,
+    h('h2', {}, 'أحسنت أيها المستكشف!'),
+    h('p', {}, 'اكتشفت أن تغيّر الحجم أو الأبعاد لا يغيّر عدد الأوجه والرؤوس والأحرف، وأن المكعب ومتوازي المستطيلات يشتركان فيها.'),
+    h('div', { class: 'row center' },
+      h('button', { class: 'btn ghost', onclick: intro }, 'أعد التدريب'),
+      h('button', { class: 'btn ghost', onclick: () => { window.close(); history.back(); } }, 'العودة إلى المختبر'),
+      h('a', { class: 'btn', href: '../assessment/index.html', style: 'text-decoration:none' }, 'أنا جاهز للتقويم'))));
+}
+
+intro();
+window.__test = { TASKS, task, done, intro };
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>أداة تجهيز ملف الاستيراد – مختبر المجسمات السحري</title>
+<link rel="stylesheet" href="assets/lib/ui.css">
+<style>
+  .wrap{max-width:1050px}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  input[type=text]{font:inherit;font-size:18px;width:100%;padding:10px 14px;border-radius:14px;border:0;box-shadow:0 0 0 2px var(--lavL) inset;direction:ltr;text-align:left;background:#fff;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:700px){.grid{grid-template-columns:1fr}}
+  .step{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+  .num{flex:0 0 40px;height:40px;border-radius:50%;background:var(--lav);color:#fff;display:grid;place-items:center;font-family:Baloo,Cairo;font-weight:800;font-size:22px}
+  .step>div{flex:1}
+  .base{direction:ltr;text-align:left;font-family:ui-monospace,monospace;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 0 0 2px var(--lavXL) inset;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:14px;overflow:hidden}
+  th,td{padding:6px 8px;border-bottom:1px solid #eee8fa;text-align:right;vertical-align:top}
+  td.url{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+  .s-ok{color:var(--turD);font-weight:800}.s-bad{color:#b0558a;font-weight:800}.s-wait{color:#9a90b5}
+  .sum{margin:10px 0;padding:10px 14px;border-radius:14px;font-weight:800}
+  .sum.ok{background:#e6f7f3;box-shadow:0 0 0 2px var(--turD) inset}.sum.bad{background:#fbeef5;box-shadow:0 0 0 2px #d79abf inset}
+  .note{font-size:15px;color:#6c5f88;line-height:1.8}
+  .btn{min-height:54px;font-size:20px}
+  pre.log{direction:ltr;text-align:left;background:#fff;border-radius:12px;padding:10px;max-height:260px;overflow:auto;font-size:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand"><div><h1>أداة تجهيز ملف الاستيراد</h1><small>مختبر المجسمات السحري • MyWebAR + GitHub Pages</small></div></div></header>
+
+  <section class="card">
+    <div class="step"><span class="num">١</span><div>
+      <h3>بيانات المستودع</h3>
+      <div class="grid">
+        <div><label for="user">اسم مستخدم GitHub</label><input type="text" id="user" placeholder="your-username" autocomplete="off"></div>
+        <div><label for="repo">اسم المستودع</label><input type="text" id="repo" value="magic-solids-lab" autocomplete="off"></div>
+      </div>
+      <label for="custom">رابط أساسي مخصص (اختياري – لنطاق خاص فقط)</label>
+      <input type="text" id="custom" placeholder="https://example.org/magic-solids-lab">
+      <div class="row" style="margin-top:12px"><button class="btn" id="prep">جهّز الروابط</button></div>
+      <p class="note">يجب أن يكون المستودع عامًا، وأن تكون GitHub Pages مفعّلة من الفرع <b>main</b> والمجلد الجذر <b>/(root)</b>.</p>
+      <div id="baseOut" class="hidden"><label>الرابط الأساسي للملفات</label><div class="base" id="base"></div></div>
+    </div></div>
+
+    <div class="step"><span class="num">٢</span><div>
+      <h3>فحص الروابط</h3>
+      <p class="note">تفحص الأداة كل ملف: هل يُفتح عبر HTTPS؟ وهل محتواه صحيح (توقيع GLB أو PNG أو صفحة HTML)؟</p>
+      <button class="btn tur" id="check" disabled>افحص جميع الروابط</button>
+      <div id="sum"></div>
+      <div style="max-height:420px;overflow:auto;margin-top:8px"><table id="tbl" class="hidden"><thead><tr><th>#</th><th>العنصر</th><th>الرابط</th><th>النتيجة</th></tr></thead><tbody></tbody></table></div>
+    </div></div>
+
+    <div class="step"><span class="num">٣</span><div>
+      <h3>تنزيل ملف JSON النهائي</h3>
+      <button class="btn" id="dl" disabled>نزّل mywebar_magic_lab_READY.json</button>
+      <p class="note">يحتوي الملف على جميع العناصر (٤٥ عنصرًا مستقلًا) بروابطها النهائية ومواقعها وأحجامها وحالة ظهورها وإجراءاتها، وفق جدول README.</p>
+    </div></div>
+
+    <div class="step"><span class="num">٤</span><div>
+      <h3>اختياري: مواءمة الملف مع بنية تصدير مشروعك السابق في MyWebAR</h3>
+      <p class="note">ارفع ملف JSON الذي صدّرته من MyWebAR لمشروع سابق (Export Project). تنسخ الأداة بنية عنصر نموذج ثلاثي الأبعاد وعنصر صورة من ملفك، وتملؤها بروابط عناصر المختبر ومواقعها، ثم تنزّل ملفًا للاستيراد (Import Project). هذه مواءمة تجريبية؛ راجع السجل، واضبط الإجراءات داخل المحرر.</p>
+      <input type="file" id="ref" accept=".json,application/json">
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="adapt" disabled>نزّل النسخة المواءَمة</button></div>
+      <pre class="log hidden" id="log"></pre>
+    </div></div>
+  </section>
+</div>
+<script id="tpl-embedded" type="application/json">/*TEMPLATE_JSON*/</script>
+<script>
+const $ = (id) => document.getElementById(id);
+let TPL = null, BASE = '', READY = null, REF = null;
+
+async function loadTemplate() {
+  try { const r = await fetch('mywebar_magic_lab_TEMPLATE.json', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) {}
+  return JSON.parse($('tpl-embedded').textContent);   // works offline (file://)
+}
+function baseUrl() {
+  const custom = $('custom').value.trim().replace(/\/+$/, '');
+  if (custom) { if (!/^https:\/\/[^\s/]+\.[^\s]+/i.test(custom) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(custom)) throw 'الرابط المخصص يجب أن يبدأ بـ https:// (أو http://localhost للاختبار المحلي)'; return custom; }
+  const u = $('user').value.trim(), r = $('repo').value.trim();
+  if (!/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(u)) throw 'اسم مستخدم GitHub غير صحيح.';
+  if (!/^[\w.-]{1,100}$/.test(r)) throw 'اسم المستودع غير صحيح.';
+  return r.toLowerCase() === (u + '.github.io').toLowerCase() ? `https://${u.toLowerCase()}.github.io` : `https://${u.toLowerCase()}.github.io/${r}`;
+}
+const fill = (v) => JSON.parse(JSON.stringify(v).split('{{BASE_URL}}').join(BASE));
+
+$('prep').onclick = async () => {
+  try { BASE = baseUrl(); } catch (e) { alert(e); return; }
+  TPL = TPL || await loadTemplate();
+  READY = fill(TPL); READY.project.preparedAt = new Date().toISOString();
+  $('base').textContent = BASE; $('baseOut').classList.remove('hidden');
+  $('check').disabled = false; $('dl').disabled = false; $('adapt').disabled = !REF;
+  buildTable();
+};
+
+function targets() {
+  const list = [];
+  READY.elements.forEach((e) => list.push({ name: e.name, url: e.url, kind: e.format }));
+  list.push({ name: 'صفحة النشاط التدريبي', url: READY.links.training, kind: 'html' });
+  list.push({ name: 'صفحة النشاط التقويمي', url: READY.links.assessment, kind: 'html' });
+  const seen = new Set(); return list.filter((t) => (seen.has(t.url) ? false : seen.add(t.url)));
+}
+function buildTable() {
+  const tb = $('tbl').querySelector('tbody'); tb.innerHTML = '';
+  targets().forEach((t, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td></td><td class="url"></td><td class="s-wait">لم يُفحص</td>`;
+    tr.children[1].textContent = t.name; tr.children[2].textContent = t.url; tb.appendChild(tr);
+  });
+  $('tbl').classList.remove('hidden'); $('sum').innerHTML = '';
+}
+async function checkOne(t) {
+  const r = await fetch(t.url, { cache: 'no-store', mode: 'cors' });
+  if (!r.ok) return [false, 'HTTP ' + r.status];
+  const b = new Uint8Array(await r.arrayBuffer());
+  if (t.kind === 'glb') { const ok = b[0] === 0x67 && b[1] === 0x6C && b[2] === 0x54 && b[3] === 0x46; return [ok, ok ? `GLB سليم (${(b.length / 1024).toFixed(0)} KB)` : 'ليس ملف GLB']; }
+  if (t.kind === 'png') { const ok = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47; return [ok, ok ? 'PNG سليم' : 'ليس ملف PNG']; }
+  const txt = new TextDecoder().decode(b.slice(0, 600)).toLowerCase(); const ok = txt.includes('<html'); return [ok, ok ? 'صفحة HTML تعمل' : 'المحتوى ليس صفحة HTML'];
+}
+$('check').onclick = async () => {
+  const T = targets(), rows = [...$('tbl').querySelectorAll('tbody tr')]; let okN = 0, i = 0;
+  $('check').disabled = true;
+  const worker = async () => { while (i < T.length) { const k = i++; const cell = rows[k].children[3]; cell.className = 's-wait'; cell.textContent = 'جارٍ الفحص…';
+    try { const [ok, msg] = await checkOne(T[k]); cell.className = ok ? 's-ok' : 's-bad'; cell.textContent = (ok ? '✓ ' : '✗ ') + msg; if (ok) okN++; }
+    catch (e) { cell.className = 's-bad'; cell.textContent = '✗ تعذّر الوصول (الملف غير موجود أو Pages غير مفعّلة بعد)'; } } };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  $('check').disabled = false;
+  const all = okN === T.length;
+  $('sum').innerHTML = `<div class="sum ${all ? 'ok' : 'bad'}">${all ? '✓ جميع الروابط تعمل' : '✗ بعض الروابط لا تعمل'}: ${okN} من ${T.length}</div>`;
+  READY.project.linkCheck = { checkedAt: new Date().toISOString(), ok: okN, total: T.length };
+};
+function download(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('dl').onclick = () => {
+  if (!READY.project.linkCheck) { if (!confirm('لم تُفحص الروابط بعد. هل تريد التنزيل على أي حال؟')) return; }
+  else if (READY.project.linkCheck.ok < READY.project.linkCheck.total && !confirm('بعض الروابط لا تعمل. هل تريد التنزيل على أي حال؟')) return;
+  download(READY, 'mywebar_magic_lab_READY.json');
+};
+
+/* ---------------- experimental adaptation to the user's own MyWebAR export structure ---------------- */
+$('ref').onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { REF = JSON.parse(await f.text()); $('adapt').disabled = !READY; showLog(['تم تحميل الملف المرجعي: ' + f.name, ...analyse(REF).report]); }
+  catch (e) { REF = null; alert('تعذّرت قراءة الملف: ' + e); }
+};
+const ASSET_RE = /\.(glb|gltf|png|jpe?g|webp)(\?.*)?$/i;
+function walk(o, fn, path = []) { fn(o, path); if (o && typeof o === 'object') for (const k of Object.keys(o)) walk(o[k], fn, path.concat(k)); }
+function get(o, path) { return path.reduce((m, k) => m?.[k], o); }
+function analyse(ref) {
+  const hits = []; walk(ref, (v, p) => { if (typeof v === 'string' && ASSET_RE.test(v)) hits.push({ v, p }); });
+  const score = new Map();
+  for (const h of hits) for (let i = h.p.length - 1; i >= 0; i--) {
+    const parent = get(ref, h.p.slice(0, i));
+    if (Array.isArray(parent)) { const key = JSON.stringify(h.p.slice(0, i)); score.set(key, (score.get(key) || 0) + 1); h.arr = h.arr || h.p.slice(0, i); h.idx = h.idx ?? +h.p[i]; break; }
+  }
+  let best = null, bestN = 0; for (const [k, n] of score) if (n > bestN) { best = JSON.parse(k); bestN = n; }
+  const report = [`روابط ملفات وُجدت في الملف: ${hits.length}`];
+  if (!best) { report.push('✗ لم أجد قائمة عناصر تحتوي روابط ملفات. لا يمكن المواءمة تلقائيًا؛ استخدم الملف READY وجدول README.'); return { report }; }
+  const arr = get(ref, best);
+  const proto = (re) => { const h = hits.find((x) => JSON.stringify(x.arr) === JSON.stringify(best) && re.test(x.v)); return h ? { el: arr[h.idx], url: h.v } : null; };
+  const model = proto(/\.(glb|gltf)/i), image = proto(/\.(png|jpe?g|webp)/i);
+  report.push('قائمة العناصر: ' + (best.join('.') || '(الجذر)') + ` – ${arr.length} عنصر`);
+  report.push(model ? '✓ وُجد عنصر نموذج 3D ليكون قالبًا' : '✗ لا يوجد عنصر GLB في ملفك – صدّر مشروعًا فيه نموذج 3D واحد على الأقل');
+  report.push(image ? '✓ وُجد عنصر صورة ليكون قالبًا' : '! لا يوجد عنصر صورة – سيُستخدم قالب النموذج للصور (راجعها في المحرر)');
+  return { report, path: best, model, image };
+}
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+function setVec(obj, key, vals, log, label) {
+  const cur = obj[key];
+  if (Array.isArray(cur) && cur.length >= 3) { obj[key] = vals.slice(0, 3); return true; }
+  if (cur && typeof cur === 'object' && 'x' in cur) { obj[key] = { ...cur, x: vals[0], y: vals[1], z: vals[2] }; return true; }
+  if (typeof cur === 'number' && label === 'scale') { obj[key] = vals[0]; return true; }
+  return false;
+}
+function adaptEl(protoEl, protoUrl, e, info) {
+  const c = JSON.parse(JSON.stringify(protoEl));
+  const seen = { pos: false, rot: false, scale: false };
+  walk(c, (v, p) => {
+    if (!p.length) return; const parent = get(c, p.slice(0, -1)), k = p[p.length - 1];
+    if (typeof v === 'string' && v === protoUrl) parent[k] = e.url;
+    else if (typeof v === 'string' && /^(name|title|label|displayName)$/i.test(k) && p.length <= 2) parent[k] = e.name;
+    else if (/^(id|uuid|_id|guid)$/i.test(k) && p.length === 1 && (typeof v === 'string' || typeof v === 'number')) parent[k] = typeof v === 'number' ? Date.now() % 1e9 + Math.floor(Math.random() * 1e5) : uuid();
+    else if (/^(visible|isVisible|enabled)$/i.test(k) && typeof v === 'boolean') parent[k] = e.visible;
+    else if (/^hidden$/i.test(k) && typeof v === 'boolean') parent[k] = !e.visible;
+    else if (/^(actions?|events?|interactions?|behaviou?rs?|triggers?)$/i.test(k) && Array.isArray(v)) parent[k] = [];
+  });
+  walk(c, (v, p) => {
+    if (!p.length || !v || typeof v !== 'object' && typeof v !== 'number') return; const parent = get(c, p.slice(0, -1)), k = p[p.length - 1];
+    if (!seen.pos && /^(pos|position|translation|location)$/i.test(k)) seen.pos = setVec(parent, k, e.position);
+    else if (!seen.rot && /^(rot|rotation|euler)$/i.test(k)) {
+      const old = Array.isArray(v) ? v : [v.x, v.y, v.z]; const radians = info.rotUnit === 'rad';
+      seen.rot = setVec(parent, k, e.rotation.map((d) => (radians ? d * Math.PI / 180 : d)));
+    } else if (!seen.scale && /^(scale|size)$/i.test(k)) {
+      const s = e.type === 'image' ? [e.size[0], e.size[0], e.size[0]] : e.scale; seen.scale = setVec(parent, k, s, null, 'scale');
+    }
+  });
+  return { c, seen };
+}
+function guessRotUnit(arr) {
+  let maxAbs = 0; walk(arr, (v, p) => { const k = p[p.length - 1]; if (/^(rot|rotation|euler)$/i.test(k || '') && v) { const a = Array.isArray(v) ? v : [v.x, v.y, v.z]; a.forEach((n) => { if (typeof n === 'number') maxAbs = Math.max(maxAbs, Math.abs(n)); }); } });
+  return maxAbs > 6.3 ? 'deg' : maxAbs > 0 ? 'rad' : 'deg';
+}
+$('adapt').onclick = () => {
+  if (!REF || !READY) return;
+  const A = analyse(REF); const log = [...A.report];
+  if (!A.path || !A.model) { showLog(log); alert('لا يمكن المواءمة بهذا الملف. راجع السجل.'); return; }
+  const out = JSON.parse(JSON.stringify(REF)); const arr = get(out, A.path);
+  const info = { rotUnit: guessRotUnit(arr) };
+  log.push('وحدة الدوران المستنتجة من ملفك: ' + (info.rotUnit === 'rad' ? 'راديان' : 'درجات'));
+  const els = []; let miss = { pos: 0, rot: 0, scale: 0 };
+  for (const e of READY.elements) {
+    const P = e.type === 'image' && A.image ? A.image : A.model;
+    const { c, seen } = adaptEl(P.el, P.url, e, info); els.push(c);
+    for (const k in miss) if (!seen[k]) miss[k]++;
+  }
+  arr.splice(0, arr.length, ...els);
+  log.push(`✓ أُنشئ ${els.length} عنصرًا مستقلًا بروابط ${BASE}`);
+  if (miss.pos || miss.rot || miss.scale) log.push(`! حقول لم أتعرّف عليها (اضبطها في المحرر من جدول README): الموقع ${miss.pos}، الدوران ${miss.rot}، الحجم ${miss.scale}`);
+  log.push('! الإجراءات (إظهار/إخفاء، تشغيل الحركة، فتح الرابط) أُفرغت عمدًا لأن صيغتها تختلف بين المشاريع. أضفها في المحرر وفق جدول الإجراءات في README.');
+  log.push('! العناصر المخفية في البداية: ' + READY.elements.filter((e) => !e.visible).map((e) => e.id).join(', '));
+  showLog(log);
+  download(out, 'mywebar_magic_lab_ADAPTED.json');
+};
+function showLog(lines) { const l = $('log'); l.textContent = lines.join('\n'); l.classList.remove('hidden'); }
+loadTemplate().then((t) => { TPL = t; });
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* مختبر المجسمات السحري – أنماط مشتركة */
+@font-face{font-family:Baloo;font-weight:800;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Baloo;font-weight:800;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Baloo;font-weight:700;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Baloo;font-weight:700;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(../fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(../fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(../fonts/cairo-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(../fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{--bg:#EFECFC;--lav:#9875DC;--tur:#A8DDD5;--sky:#C5DDF5;--cream:#FAF8F3;--ink:#51416F;--gold:#EBC66B;
+  --lavL:#C9B8F0;--lavXL:#E3DBF8;--turD:#3FB3A0;--skyD:#5B9BD5;--r:26px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Cairo,"Noto Naskh Arabic",Tahoma,sans-serif;font-weight:600}
+body{background:radial-gradient(1200px 600px at 50% -10%,#fff 0,var(--bg) 55%) fixed}
+h1,h2,h3,.big{font-family:Baloo,Cairo,sans-serif;font-weight:800;margin:0;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:clamp(20px,3.2vw,28px)}
+.brand small{display:block;font-size:14px;color:#7a6c98}
+.card{background:var(--cream);border-radius:var(--r);box-shadow:0 10px 30px -14px #51416f55,0 0 0 2px #e6def8 inset;padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:10px 26px;border-radius:999px;
+  font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,26px);background:var(--lav);color:var(--cream);
+  box-shadow:0 6px 0 #7a5bc0;transition:transform .12s, box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7a5bc0}
+.btn.tur{background:var(--turD);box-shadow:0 6px 0 #2e8f7f}
+.btn.ghost{background:var(--cream);color:var(--ink);box-shadow:0 6px 0 #d9d0f1,0 0 0 2px var(--lavL) inset}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tool{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px 18px;border-radius:20px;background:#fff;
+  box-shadow:0 0 0 3px var(--lavXL) inset,0 4px 0 #e2daf6;font-weight:700;font-size:19px}
+.tool .dot{width:18px;height:18px;border-radius:50%}
+.tool.on{box-shadow:0 0 0 3px var(--lav) inset,0 4px 0 #cbbcf0;background:#f6f2ff}
+.tool.used::after{content:"✓";color:var(--turD);font-weight:800;margin-inline-start:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{justify-content:center;text-align:center}
+.stage{position:relative;background:linear-gradient(180deg,#fff 0,#f4f0fe 100%);border-radius:22px;box-shadow:0 0 0 2px #ebe4fb inset;touch-action:none;overflow:hidden}
+.stage-svg{display:block;width:100%;height:auto;max-height:46vh;user-select:none;font-family:Baloo,Cairo,sans-serif}
+.hint-rotate{position:absolute;bottom:8px;left:12px;font-size:14px;color:#8d7fb0;background:#ffffffcc;padding:2px 10px;border-radius:999px}
+.q{font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);margin:12px 0 10px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opt{min-height:76px;border-radius:22px;background:#fff;box-shadow:0 0 0 3px var(--lavXL) inset,0 5px 0 #e2daf6;padding:10px 14px;
+  font-family:Baloo,Cairo,sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,26px);display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.opt.sel{box-shadow:0 0 0 4px var(--lav) inset,0 5px 0 #b8a3ea;background:#f6f2ff}
+.opt.ok{box-shadow:0 0 0 4px var(--turD) inset,0 5px 0 #8fd3c6;background:#ecfaf6}
+.opt.no{animation:shake .4s}
+.opt.evi{flex-direction:column;min-height:auto;padding:10px;font-size:18px;font-weight:700}
+.opt.evi svg{width:100%;height:auto;max-height:150px}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.steps span{padding:4px 14px;border-radius:999px;background:#fff;color:#a59bc0;font-weight:700;font-size:15px;box-shadow:0 0 0 2px #eee8fa inset}
+.steps span.on{background:var(--lav);color:#fff;box-shadow:none}
+.steps span.done{background:var(--tur);color:var(--ink);box-shadow:none}
+.lammah{display:flex;align-items:flex-end;gap:10px;margin-top:12px}
+.lammah svg{flex:0 0 auto;width:74px;height:auto}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:12px 18px;box-shadow:0 0 0 3px var(--tur) inset;font-weight:700;font-size:clamp(18px,2.3vw,22px);line-height:1.6}
+.bubble.warn{box-shadow:0 0 0 3px var(--lavL) inset}
+.bubble.good{box-shadow:0 0 0 3px var(--turD) inset;background:#f2fbf9}
+.explain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center}
+@media (max-width:700px){.explain{grid-template-columns:1fr}}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;font-weight:800;font-family:Baloo,Cairo,sans-serif;font-size:20px}
+.orbs{display:flex;gap:8px}
+.orbs i{width:20px;height:20px;border-radius:50%;background:#e2daf6;display:block}
+.orbs i.done{background:var(--tur)}
+.orbs i.now{background:var(--lav);box-shadow:0 0 0 4px #d9cdf7}
+.hidden{display:none!important}
+.fade-in{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.idcard{display:grid;gap:8px;min-width:230px}
+.idcard .line{min-height:62px}
+@media print{body{background:#fff}.noprint{display:none!important}}

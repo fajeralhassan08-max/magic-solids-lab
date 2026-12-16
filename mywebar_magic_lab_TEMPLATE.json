@@ -1,0 +1,1837 @@
+{
+  "_comment": "Magic Solids Lab scene manifest. Units: metres; rotation: degrees (Y = yaw). Placeholder {{BASE_URL}} is replaced by prepare_project.html. This is a neutral, documented scene description; see README.md for how it maps onto the MyWebAR editor / your exported project format.",
+  "schema": "magic-solids-lab/scene@1",
+  "project": {
+    "name": "مختبر المجسمات السحري",
+    "story": "مدينة المجسمات المفقودة",
+    "subject": "الرياضيات",
+    "grade": "الثاني الابتدائي",
+    "lesson": "وصف المجسمات",
+    "type": "AR in the Real World (World Tracking)",
+    "language": "ar",
+    "baseUrl": "{{BASE_URL}}"
+  },
+  "links": {
+    "training": "{{BASE_URL}}/training/index.html",
+    "assessment": "{{BASE_URL}}/assessment/index.html"
+  },
+  "palette": {
+    "background": "#EFECFC",
+    "lavender": "#9875DC",
+    "turquoise": "#A8DDD5",
+    "sky": "#C5DDF5",
+    "cream": "#FAF8F3",
+    "ink": "#51416F",
+    "gold_rewards_only": "#EBC66B"
+  },
+  "elements": [
+    {
+      "id": "lab_floor",
+      "name": "أرضية المختبر",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/lab_floor.glb",
+      "file": "assets/models/lab_floor.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "environment",
+      "actions": []
+    },
+    {
+      "id": "lab_wall",
+      "name": "جدار المختبر",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/lab_wall.glb",
+      "file": "assets/models/lab_wall.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "environment",
+      "actions": []
+    },
+    {
+      "id": "title_main",
+      "name": "عنوان: مختبر المجسمات السحري",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/title_main.png",
+      "file": "assets/img/title_main.png",
+      "position": [
+        0,
+        1.42,
+        -1.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1.15,
+        0.214
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "titles",
+      "actions": []
+    },
+    {
+      "id": "title_sub",
+      "name": "عنوان فرعي: اكتشف، فكّر، استنتج",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/title_sub.png",
+      "file": "assets/img/title_sub.png",
+      "position": [
+        0,
+        1.24,
+        -1.11
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.56,
+        0.093
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "titles",
+      "actions": []
+    },
+    {
+      "id": "robot_lammah",
+      "name": "الروبوت لمّاح",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/robot_lammah.glb",
+      "file": "assets/models/robot_lammah.glb",
+      "position": [
+        1.0,
+        0,
+        0.42
+      ],
+      "rotation": [
+        0,
+        -40,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "robot",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "bubble_welcome"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "bubble_story"
+        }
+      ]
+    },
+    {
+      "id": "bubble_welcome",
+      "name": "فقاعة ترحيب صغيرة",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/bubble_welcome.png",
+      "file": "assets/img/bubble_welcome.png",
+      "position": [
+        0.86,
+        0.66,
+        0.46
+      ],
+      "rotation": [
+        0,
+        -25,
+        0
+      ],
+      "size": [
+        0.34,
+        0.115
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "robot",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "bubble_welcome"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "bubble_story"
+        }
+      ]
+    },
+    {
+      "id": "bubble_story",
+      "name": "فقاعة قصة المهمة (مخفية)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/bubble_story.png",
+      "file": "assets/img/bubble_story.png",
+      "position": [
+        0.8,
+        0.74,
+        0.46
+      ],
+      "rotation": [
+        0,
+        -25,
+        0
+      ],
+      "size": [
+        0.44,
+        0.198
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "robot",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "bubble_story"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "bubble_welcome"
+        }
+      ]
+    },
+    {
+      "id": "machine_faces",
+      "name": "كاشف الأوجه – الآلة",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/machine_faces.glb",
+      "file": "assets/models/machine_faces.glb",
+      "position": [
+        -0.82,
+        0,
+        -0.1
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_faces",
+      "actions": []
+    },
+    {
+      "id": "cube_small",
+      "name": "مكعب صغير",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/cube_small.glb",
+      "file": "assets/models/cube_small.glb",
+      "position": [
+        -0.696,
+        0.062,
+        -0.171
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_faces",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_small",
+          "animationIndex": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "cube_large",
+      "name": "مكعب كبير",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/cube_large.glb",
+      "file": "assets/models/cube_large.glb",
+      "position": [
+        -0.9,
+        0.062,
+        -0.055
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_faces",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_large",
+          "animationIndex": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "btn_faces",
+      "name": "كاشف الأوجه – زر الكشف",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/button_detect.glb",
+      "file": "assets/models/button_detect.glb",
+      "position": [
+        -0.582,
+        0.035,
+        0.164
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_faces",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_faces",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_small",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_large",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_faces"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_faces"
+        }
+      ],
+      "note": "Remove the automatic \"Play animation on start\" from this button."
+    },
+    {
+      "id": "label_btn_faces",
+      "name": "كاشف الأوجه – كلمة «اكشف»",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_detect.png",
+      "file": "assets/img/label_detect.png",
+      "position": [
+        -0.562,
+        0.13,
+        0.186
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "size": [
+        0.12,
+        0.048
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_faces",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_faces",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_small",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_large",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_faces"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_faces"
+        }
+      ]
+    },
+    {
+      "id": "plate_faces",
+      "name": "كاشف الأوجه – اللوحة",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/plate_faces.png",
+      "file": "assets/img/plate_faces.png",
+      "position": [
+        -1.021,
+        0.66,
+        -0.323
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "size": [
+        0.42,
+        0.118
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_faces",
+      "actions": []
+    },
+    {
+      "id": "verify_faces",
+      "name": "كاشف الأوجه – زر «تحقّق» (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/btn_verify.png",
+      "file": "assets/img/btn_verify.png",
+      "position": [
+        -0.994,
+        0.545,
+        -0.293
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "size": [
+        0.24,
+        0.055
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_faces",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "question_faces"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "conclusion_faces"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "verify_faces"
+        }
+      ]
+    },
+    {
+      "id": "question_faces",
+      "name": "كاشف الأوجه – بطاقة الأسئلة (مخفية)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/question_faces.png",
+      "file": "assets/img/question_faces.png",
+      "position": [
+        -1.021,
+        0.9,
+        -0.323
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "size": [
+        0.44,
+        0.233
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_faces",
+      "actions": []
+    },
+    {
+      "id": "conclusion_faces",
+      "name": "كاشف الأوجه – الاستنتاج المصوّر (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/conclusion_faces.png",
+      "file": "assets/img/conclusion_faces.png",
+      "position": [
+        -1.027,
+        0.95,
+        -0.33
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "size": [
+        0.44,
+        0.313
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_faces",
+      "actions": []
+    },
+    {
+      "id": "machine_vertices",
+      "name": "كاشف الرؤوس – الآلة",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/machine_vertices.glb",
+      "file": "assets/models/machine_vertices.glb",
+      "position": [
+        -0.45,
+        0,
+        -0.84
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_vertices",
+      "actions": []
+    },
+    {
+      "id": "pyramid_square",
+      "name": "هرم ذو قاعدة مربعة",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/pyramid_square.glb",
+      "file": "assets/models/pyramid_square.glb",
+      "position": [
+        -0.45,
+        0.062,
+        -0.84
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_vertices",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "pyramid_square",
+          "animationIndex": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "btn_vertices",
+      "name": "كاشف الرؤوس – زر الكشف",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/button_detect.glb",
+      "file": "assets/models/button_detect.glb",
+      "position": [
+        -0.383,
+        0.035,
+        -0.573
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_vertices",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_vertices",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "pyramid_square",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_vertices"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_vertices"
+        }
+      ],
+      "note": "Remove the automatic \"Play animation on start\" from this button."
+    },
+    {
+      "id": "label_btn_vertices",
+      "name": "كاشف الرؤوس – كلمة «اكشف»",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_detect.png",
+      "file": "assets/img/label_detect.png",
+      "position": [
+        -0.376,
+        0.13,
+        -0.544
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.12,
+        0.048
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_vertices",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_vertices",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "pyramid_square",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_vertices"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_vertices"
+        }
+      ]
+    },
+    {
+      "id": "plate_vertices",
+      "name": "كاشف الرؤوس – اللوحة",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/plate_vertices.png",
+      "file": "assets/img/plate_vertices.png",
+      "position": [
+        -0.503,
+        0.66,
+        -1.053
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.42,
+        0.118
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_vertices",
+      "actions": []
+    },
+    {
+      "id": "verify_vertices",
+      "name": "كاشف الرؤوس – زر «تحقّق» (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/btn_verify.png",
+      "file": "assets/img/btn_verify.png",
+      "position": [
+        -0.494,
+        0.545,
+        -1.015
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.24,
+        0.055
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_vertices",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "question_vertices"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "conclusion_vertices"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "verify_vertices"
+        }
+      ]
+    },
+    {
+      "id": "question_vertices",
+      "name": "كاشف الرؤوس – بطاقة الأسئلة (مخفية)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/question_vertices.png",
+      "file": "assets/img/question_vertices.png",
+      "position": [
+        -0.503,
+        0.9,
+        -1.053
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.44,
+        0.147
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_vertices",
+      "actions": []
+    },
+    {
+      "id": "conclusion_vertices",
+      "name": "كاشف الرؤوس – الاستنتاج المصوّر (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/conclusion_vertices.png",
+      "file": "assets/img/conclusion_vertices.png",
+      "position": [
+        -0.506,
+        0.95,
+        -1.063
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.44,
+        0.274
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_vertices",
+      "actions": []
+    },
+    {
+      "id": "machine_edges",
+      "name": "كاشف الأحرف – الآلة",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/machine_edges.glb",
+      "file": "assets/models/machine_edges.glb",
+      "position": [
+        0.5,
+        0,
+        -0.8
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_edges",
+      "actions": []
+    },
+    {
+      "id": "cube_edges",
+      "name": "مكعب (أحرف)",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/cube_edges.glb",
+      "file": "assets/models/cube_edges.glb",
+      "position": [
+        0.692,
+        0.062,
+        -0.745
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_edges",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_edges",
+          "animationIndex": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "cuboid_edges",
+      "name": "متوازي مستطيلات (أحرف)",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/cuboid_edges.glb",
+      "file": "assets/models/cuboid_edges.glb",
+      "position": [
+        0.356,
+        0.062,
+        -0.841
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_edges",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cuboid_edges",
+          "animationIndex": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "btn_edges",
+      "name": "كاشف الأحرف – زر الكشف",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/button_detect.glb",
+      "file": "assets/models/button_detect.glb",
+      "position": [
+        0.435,
+        0.035,
+        -0.574
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_edges",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_edges",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_edges",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cuboid_edges",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_edges"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_edges"
+        }
+      ],
+      "note": "Remove the automatic \"Play animation on start\" from this button."
+    },
+    {
+      "id": "label_btn_edges",
+      "name": "كاشف الأحرف – كلمة «اكشف»",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_detect.png",
+      "file": "assets/img/label_detect.png",
+      "position": [
+        0.427,
+        0.13,
+        -0.545
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.12,
+        0.048
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_edges",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_edges",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cube_edges",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "cuboid_edges",
+          "animationIndex": 1,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_edges"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_edges"
+        }
+      ]
+    },
+    {
+      "id": "plate_edges",
+      "name": "كاشف الأحرف – اللوحة",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/plate_edges.png",
+      "file": "assets/img/plate_edges.png",
+      "position": [
+        0.547,
+        0.66,
+        -0.963
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.42,
+        0.118
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_edges",
+      "actions": []
+    },
+    {
+      "id": "verify_edges",
+      "name": "كاشف الأحرف – زر «تحقّق» (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/btn_verify.png",
+      "file": "assets/img/btn_verify.png",
+      "position": [
+        0.536,
+        0.545,
+        -0.925
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.24,
+        0.055
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_edges",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "question_edges"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "conclusion_edges"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "verify_edges"
+        }
+      ]
+    },
+    {
+      "id": "question_edges",
+      "name": "كاشف الأحرف – بطاقة الأسئلة (مخفية)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/question_edges.png",
+      "file": "assets/img/question_edges.png",
+      "position": [
+        0.547,
+        0.9,
+        -0.963
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.44,
+        0.19
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_edges",
+      "actions": []
+    },
+    {
+      "id": "conclusion_edges",
+      "name": "كاشف الأحرف – الاستنتاج المصوّر (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/conclusion_edges.png",
+      "file": "assets/img/conclusion_edges.png",
+      "position": [
+        0.55,
+        0.95,
+        -0.973
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.44,
+        0.293
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_edges",
+      "actions": []
+    },
+    {
+      "id": "machine_transform",
+      "name": "آلة التحول السحري – المنصة",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/machine_transform.glb",
+      "file": "assets/models/machine_transform.glb",
+      "position": [
+        0,
+        0,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_transform",
+      "actions": []
+    },
+    {
+      "id": "transform_model",
+      "name": "مكعب يتحول إلى متوازي مستطيلات",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/transform_cube_to_cuboid.glb",
+      "file": "assets/models/transform_cube_to_cuboid.glb",
+      "position": [
+        0,
+        0.083,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_transform",
+      "actions": [],
+      "note": "Animations: 0 = full cycle (cube → cuboid → hold → back, 12 s), 1 = stretch once, 2 = back to cube. Remove the automatic \"Play animation on start\" so it starts as a cube."
+    },
+    {
+      "id": "btn_transform",
+      "name": "آلة التحول – زر «حوِّل»",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/button_transform.glb",
+      "file": "assets/models/button_transform.glb",
+      "position": [
+        0,
+        0.04,
+        0.46
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "machine_transform",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_transform",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "transform_model",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_transform"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_transform"
+        }
+      ]
+    },
+    {
+      "id": "label_btn_transform",
+      "name": "آلة التحول – كلمة «حوِّل»",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_transform.png",
+      "file": "assets/img/label_transform.png",
+      "position": [
+        0,
+        0.14,
+        0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.13,
+        0.052
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_transform",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "btn_transform",
+          "animationIndex": 0,
+          "loop": false
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "playAnimation",
+          "target": "transform_model",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "question_transform"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "verify_transform"
+        }
+      ]
+    },
+    {
+      "id": "plate_transform",
+      "name": "آلة التحول – اللوحة",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/plate_transform.png",
+      "file": "assets/img/plate_transform.png",
+      "position": [
+        0,
+        0.47,
+        -0.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.4,
+        0.112
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "machine_transform",
+      "actions": []
+    },
+    {
+      "id": "verify_transform",
+      "name": "آلة التحول – زر «تحقّق» (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/btn_verify.png",
+      "file": "assets/img/btn_verify.png",
+      "position": [
+        0,
+        0.6,
+        -0.42
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.22,
+        0.05
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_transform",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "question_transform"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "show",
+          "target": "conclusion_transform"
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "hide",
+          "target": "verify_transform"
+        }
+      ]
+    },
+    {
+      "id": "question_transform",
+      "name": "آلة التحول – بطاقة الأسئلة (مخفية)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/question_transform.png",
+      "file": "assets/img/question_transform.png",
+      "position": [
+        0,
+        0.8,
+        -0.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.4,
+        0.173
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_transform",
+      "actions": []
+    },
+    {
+      "id": "conclusion_transform",
+      "name": "آلة التحول – الاستنتاج المصوّر (مخفي)",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/conclusion_transform.png",
+      "file": "assets/img/conclusion_transform.png",
+      "position": [
+        0,
+        0.86,
+        -0.46
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.42,
+        0.292
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": false,
+      "group": "machine_transform",
+      "actions": []
+    },
+    {
+      "id": "box_training",
+      "name": "صندوق النشاط التدريبي",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/box_training.glb",
+      "file": "assets/models/box_training.glb",
+      "position": [
+        -0.42,
+        0,
+        0.8
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "boxes",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "openUrl",
+          "url": "{{BASE_URL}}/training/index.html",
+          "newTab": true
+        }
+      ]
+    },
+    {
+      "id": "label_training",
+      "name": "لوحة: النشاط التدريبي",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_training.png",
+      "file": "assets/img/label_training.png",
+      "position": [
+        -0.42,
+        0.42,
+        0.82
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ],
+      "size": [
+        0.34,
+        0.112
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "boxes",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "openUrl",
+          "url": "{{BASE_URL}}/training/index.html",
+          "newTab": true
+        }
+      ]
+    },
+    {
+      "id": "box_assessment",
+      "name": "صندوق النشاط التقويمي",
+      "type": "model3d",
+      "format": "glb",
+      "url": "{{BASE_URL}}/assets/models/box_assessment.glb",
+      "file": "assets/models/box_assessment.glb",
+      "position": [
+        0.42,
+        0,
+        0.8
+      ],
+      "rotation": [
+        0,
+        -12,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "group": "boxes",
+      "actions": [
+        {
+          "trigger": "start",
+          "type": "playAnimation",
+          "animationIndex": 0,
+          "loop": true
+        },
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "openUrl",
+          "url": "{{BASE_URL}}/assessment/index.html",
+          "newTab": true
+        }
+      ]
+    },
+    {
+      "id": "label_assessment",
+      "name": "لوحة: النشاط التقويمي",
+      "type": "image",
+      "format": "png",
+      "url": "{{BASE_URL}}/assets/img/label_assessment.png",
+      "file": "assets/img/label_assessment.png",
+      "position": [
+        0.42,
+        0.45,
+        0.82
+      ],
+      "rotation": [
+        0,
+        -12,
+        0
+      ],
+      "size": [
+        0.34,
+        0.112
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "billboard": false,
+      "visible": true,
+      "group": "boxes",
+      "actions": [
+        {
+          "trigger": "click",
+          "source": "self",
+          "type": "openUrl",
+          "url": "{{BASE_URL}}/assessment/index.html",
+          "newTab": true
+        }
+      ]
+    }
+  ]
+}

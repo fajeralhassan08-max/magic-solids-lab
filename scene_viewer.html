@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة مختبر المجسمات السحري – عارض ثلاثي الأبعاد</title>
+<style>
+  @font-face{font-family:Cairo;font-weight:700;src:url(assets/fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+  @font-face{font-family:Cairo;font-weight:700;src:url(assets/fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+  html,body{margin:0;height:100%;background:#EFECFC;font-family:Cairo,system-ui,sans-serif;color:#51416F;overflow:hidden}
+  canvas{display:block}
+  #bar{position:fixed;top:10px;right:10px;left:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+  #bar>*{pointer-events:auto}
+  .chip{background:#FAF8F3;border:2px solid #C9B8F0;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+  button.chip{cursor:pointer}
+  #log{position:fixed;bottom:10px;right:10px;max-width:420px;background:#FAF8F3ee;border-radius:14px;padding:8px 12px;font-size:13px;border:2px solid #A8DDD5}
+  body.shot #bar,body.shot #log{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="bar">
+  <span class="chip">عارض اختبار المشهد – يحاكي إجراءات MyWebAR (إظهار/إخفاء، تشغيل الحركة، فتح الرابط)</span>
+  <button class="chip" id="reset">إعادة المشهد</button>
+</div>
+<div id="log">المس أي آلة أو زر أو صندوق لتجربة التفاعل.</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './assets/lib/jsm/loaders/GLTFLoader.js';
+import { OrbitControls } from './assets/lib/jsm/controls/OrbitControls.js';
+
+const P = new URLSearchParams(location.search);
+const SHOT = P.has('shot');
+if (SHOT) document.body.classList.add('shot');
+const BASE = new URL('.', location.href).href.replace(/\/$/, '');
+const logEl = document.getElementById('log');
+const log = (t) => { logEl.textContent = t; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: SHOT });
+renderer.setPixelRatio(SHOT ? 1 : Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#EFECFC');
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 50);
+const cams = { front: [0, 1.95, 3.25, 0, 0.38, -0.15], left: [-2.0, 1.45, 1.7, 0, 0.4, -0.2], right: [2.0, 1.45, 1.7, 0, 0.4, -0.2],
+               top: [0, 3.3, 1.2, 0, 0, -0.1], close: [0, 1.1, 1.45, 0, 0.35, -0.3], faces: [-0.25, 0.75, 0.65, -0.82, 0.2, -0.1], edges: [0.75, 0.8, 0.1, 0.5, 0.2, -0.8], vertices: [-0.2, 0.75, -0.1, -0.45, 0.2, -0.84] };
+const cv = cams[P.get('cam') || 'front'];
+camera.position.set(cv[0], cv[1], cv[2]);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(cv[3], cv[4], cv[5]);
+controls.update();
+scene.add(new THREE.HemisphereLight('#ffffff', '#d8d0f0', 2.2));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(1.5, 3, 2); scene.add(sun);
+const fill = new THREE.DirectionalLight('#e8f4ff', 0.6); fill.position.set(-2, 1.5, -1); scene.add(fill);
+
+const tpl = await (await fetch('mywebar_magic_lab_TEMPLATE.json')).json();
+const resolve = (u) => u.replace('{{BASE_URL}}', BASE);
+const objs = {}, mixers = {}, clips = {};
+const loader = new GLTFLoader(), texLoader = new THREE.TextureLoader();
+const D2R = Math.PI / 180;
+let pending = 0;
+
+function applyTransform(o, e) {
+  o.position.fromArray(e.position);
+  o.rotation.set(e.rotation[0] * D2R, e.rotation[1] * D2R, e.rotation[2] * D2R);
+  o.scale.multiply(new THREE.Vector3(...e.scale));
+  o.visible = e.visible;
+  o.userData.el = e;
+}
+
+const loads = tpl.elements.map((e) => new Promise((res, rej) => {
+  if (e.type === 'model3d') {
+    loader.load(resolve(e.url), (g) => {
+      const o = g.scene; applyTransform(o, e); scene.add(o); objs[e.id] = o;
+      clips[e.id] = g.animations; mixers[e.id] = new THREE.AnimationMixer(o);
+      res();
+    }, undefined, (err) => rej(e.id + ': ' + err));
+  } else {
+    texLoader.load(resolve(e.url), (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(e.size[0], e.size[1]),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+      m.renderOrder = 10; applyTransform(m, e); scene.add(m); objs[e.id] = m; res();
+    }, undefined, () => rej(e.id));
+  }
+}));
+const results = await Promise.allSettled(loads);
+const failed = results.filter((r) => r.status === 'rejected').map((r) => r.reason);
+window.__loadReport = { total: loads.length, failed };
+
+function play(id, idx, loop) {
+  const m = mixers[id], c = clips[id]?.[idx];
+  if (!m || !c) return log('لا توجد حركة رقم ' + idx + ' في ' + id);
+  m.stopAllAction();
+  const a = m.clipAction(c);
+  a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = !loop; a.play();
+}
+function run(action, srcId) {
+  const t = action.target || srcId;
+  if (action.type === 'playAnimation') play(t, action.animationIndex, action.loop);
+  else if (action.type === 'show') objs[t] && (objs[t].visible = true);
+  else if (action.type === 'hide') objs[t] && (objs[t].visible = false);
+  else if (action.type === 'openUrl') { log('سيفتح الرابط: ' + resolve(action.url)); if (!SHOT) window.open(resolve(action.url), '_blank'); }
+}
+function startAll() {
+  for (const e of tpl.elements) {
+    const o = objs[e.id]; if (!o) continue;
+    o.visible = e.visible; mixers[e.id]?.stopAllAction();
+    e.actions.filter((a) => a.trigger === 'start').forEach((a) => run(a, e.id));
+  }
+}
+startAll();
+document.getElementById('reset').onclick = () => { startAll(); log('أُعيد المشهد إلى بدايته.'); };
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
+  ptr.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(Object.values(objs).filter((o) => o.visible), true);
+  for (const h of hits) {
+    let o = h.object; while (o && !o.userData.el) o = o.parent;
+    const e = o?.userData.el; if (!e) continue;
+    const acts = e.actions.filter((a) => a.trigger === 'click');
+    if (!acts.length) continue;
+    acts.forEach((a) => run(a, e.id)); log('نُفذت إجراءات: ' + e.name); break;
+  }
+});
+
+// screenshot helpers: ?detect=1 triggers detectors, ?reveal=question|conclusion shows cards, ?t=seconds advances time
+if (P.get('detect')) for (const id of ['btn_faces', 'btn_vertices', 'btn_edges', 'btn_transform'])
+  tpl.elements.find((e) => e.id === id).actions.forEach((a) => run(a, id));
+if (P.get('reveal') === 'conclusion') for (const k of ['faces', 'vertices', 'edges', 'transform'])
+  tpl.elements.find((e) => e.id === 'verify_' + k).actions.forEach((a) => run(a, 'verify_' + k));
+const clock = new THREE.Clock();
+function frame(dt) { for (const m of Object.values(mixers)) m.update(dt); renderer.render(scene, camera); }
+if (SHOT) { const T = parseFloat(P.get('t') || '0'); for (let i = 0; i < Math.round(T * 10); i++) frame(0.1); frame(0); window.__ready = true; }
+else renderer.setAnimationLoop(() => { frame(clock.getDelta()); controls.update(); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (SHOT) frame(0); });
+</script>
+</body>
+</html>
